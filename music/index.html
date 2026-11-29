@@ -38,6 +38,9 @@
     .purchase button { min-height:46px; }
     .song-card audio { display:block; }
     .song-card .msg:empty, #status:empty { display:none; }
+    .social-share { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 16px; }
+    .social-share button { background:#242424; color:#f4cc39; border:1px solid #806b28; }
+    .social-share .msg { flex-basis:100%; }
     :focus-visible { outline:2px solid #f4cc39; outline-offset:4px; }
     @media(max-width:480px) {
       .purchase { align-items:stretch; flex-direction:column; }
@@ -282,6 +285,38 @@ async function loadAlbums() {
   }
 }
 
+
+function socialShare(t,card){
+ const box=el('div');box.className='social-share';
+ const share=el('button','Share song'),clip=el('button','Create 15-second video'),save=el('button','Share / save video'),msg=el('p');
+ msg.className='msg';msg.setAttribute('role','status');save.hidden=true;let file;
+ card.id='song-'+t.id;const url=new URL('/music/',location.origin);url.hash=card.id;
+ share.onclick=async()=>{try{if(navigator.share)await navigator.share({title:t.title,text:'Listen on BIG SOLIS Music Vault',url:url.href});else{await navigator.clipboard.writeText(url.href);msg.textContent='Song link copied.';}}catch(e){if(e.name!=='AbortError')msg.textContent=url.href;}};
+ clip.onclick=async()=>{
+ let ctx,player,stream,rec,frame,timer;clip.disabled=true;save.hidden=true;file=null;
+ try{
+ if(!window.MediaRecorder||!window.AudioContext)throw Error('Video creation is not supported in this browser.');
+ ctx=new AudioContext();await ctx.resume();
+ player=new Audio('/api/studio/audio?id='+encodeURIComponent(t.id));
+ const dest=ctx.createMediaStreamDestination();ctx.createMediaElementSource(player).connect(dest);
+ const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;const g=canvas.getContext('2d');
+ let img=card.querySelector('img');if(img){try{await img.decode();}catch{img=null;}}
+ const draw=()=>{g.fillStyle='#080808';g.fillRect(0,0,720,1280);g.textAlign='center';g.fillStyle='#f4cc39';g.font='bold 32px sans-serif';g.fillText('BIG SOLIS STUDIO',360,115);if(img)g.drawImage(img,60,230,600,600);g.fillStyle='#fff';g.font='bold 34px sans-serif';g.fillText(t.title,360,925,650);g.fillStyle='#f4cc39';g.font='28px sans-serif';g.fillText('Listen at elbigsolis.com',360,1080);frame=requestAnimationFrame(draw);};draw();
+ stream=canvas.captureStream(24);dest.stream.getAudioTracks().forEach(x=>stream.addTrack(x));
+ const mime=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error('No supported video format.');
+ rec=new MediaRecorder(stream,{mimeType:mime});const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ const finished=new Promise(resolve=>{rec.onstop=resolve;});await player.play();rec.start();
+ msg.textContent='Creating video. Keep this page open for 15 seconds.';
+ await new Promise(resolve=>{timer=setTimeout(resolve,15000);player.addEventListener('ended',resolve,{once:true});});
+ player.pause();rec.stop();await finished;
+ const type=rec.mimeType||mime;file=new File(chunks,'music-vault-'+t.id+(type.includes('mp4')?'.mp4':'.webm'),{type});if(!file.size)throw Error('No video recorded.');
+ save.hidden=false;msg.textContent=type.includes('mp4')?'Video ready. Share or save it.':'WebM video ready. Some social apps require MP4 conversion.';
+ }catch(e){msg.textContent=e.message;}finally{clearTimeout(timer);cancelAnimationFrame(frame);if(player)player.pause();if(rec&&rec.state!=='inactive')rec.stop();if(stream)stream.getTracks().forEach(x=>x.stop());if(ctx)ctx.close().catch(()=>{});clip.disabled=false;}
+ };
+ save.onclick=async()=>{if(!file)return;try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}}catch(e){if(e.name==='AbortError')return;}const href=URL.createObjectURL(file),a=el('a');a.href=href;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(href),60000);};
+ box.append(share,clip,save,msg);return box;
+}
+
 async function load() {
   try {
     const r = await fetch('/api/studio/catalog');
@@ -428,9 +463,10 @@ async function load() {
       const purchase = el('div');
       purchase.className = 'purchase';
       purchase.append(label, btn);
-      a.append(audio, p, purchase, feedback);
+      a.append(audio, socialShare(t,a), p, purchase, feedback);
 
       section.append(a);
+      if(location.hash === "#"+a.id) a.scrollIntoView({block:"start"});
     }
 
   } catch (e) {
