@@ -31,6 +31,7 @@
     [hidden] { display:none !important; }
     .intro { max-width:68ch; line-height:1.6; }
     .song-card { padding:clamp(16px,4vw,28px); }
+    .song-card .single-cover { display:block; width:100%; max-width:340px; height:auto; aspect-ratio:1; object-fit:contain; border-radius:10px; margin:0 auto 20px; }
     .song-card h2 { overflow-wrap:anywhere; }
     .purchase { display:flex; align-items:end; flex-wrap:wrap; gap:12px; border-top:1px solid #353535; padding-top:16px; }
     .purchase label { display:grid; gap:6px; }
@@ -408,6 +409,17 @@ async function load() {
 
       label.append(inp);
 
+      if (t.title === 'Loka (Big Solis ft Hardknoxz)') {
+        const cover = el('img');
+        cover.className = 'single-cover';
+        cover.src = '/Big%20Solis%20Meets%20Hard%20Knoxz.png';
+        cover.alt = 'LOKA — Big Solis ft. Hard Knoxz cover artwork';
+        cover.width = 1248;
+        cover.height = 1248;
+        cover.loading = 'lazy';
+        cover.addEventListener('error', () => cover.remove());
+        a.append(cover);
+      }
       a.append(h);
       if (t.title !== 'Loka (Big Solis ft Hardknoxz)') {
         a.append(desc);
