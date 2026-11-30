@@ -66,6 +66,10 @@
     .vault-brand img { display:block; width:min(240px,75%); height:auto; margin:0 auto 16px; }
     .vault-brand p { margin:0; font:italic clamp(20px,4vw,28px) Georgia,serif; color:#f5f3ef; }
     .vault-brand a { display:inline-block; margin-top:18px; padding:12px 20px; border-radius:8px; background:#f4cc39; color:#080808; font-weight:700; text-decoration:none; }
+    .vault-upcoming { margin:32px 0; padding:clamp(18px,4vw,28px); border:1px solid #665522; border-radius:14px; background:#14120d; }
+    .vault-upcoming .tag { margin-top:0; }
+    .vault-upcoming article { display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
+    .vault-upcoming article img { width:112px; aspect-ratio:1; object-fit:cover; border-radius:8px; }
   </style>
 </head>
 <body>
@@ -96,6 +100,13 @@
 
   <h2 class="section-title">Individual Songs</h2>
   <section id="tracks">Loading tracks…</section>
+  <section class="vault-upcoming" aria-labelledby="upcoming-title">
+    <p class="tag">Coming soon / Próximamente</p>
+    <h2 id="upcoming-title">Lo que viene</h2>
+    <div id="vault-upcoming-list" aria-live="polite"></div>
+    <p class="muted">Be first to hear what's next. / Entérate antes que nadie.</p>
+    <a href="/#join">Join La Familia / Únete a La Familia</a>
+  </section>
 </main>
 
 <script>
@@ -499,6 +510,28 @@ async function load() {
 load();
 loadAlbums();
 verifyPayment();
+</script>
+<script>
+(async function(){
+ const list=document.getElementById('vault-upcoming-list');
+ const safe=v=>{if(!v)return null;try{const u=new URL(v,location.origin);return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};
+ try{
+  const response=await fetch('/api/releases',{cache:'no-store'});
+  if(!response.ok)return;
+  const data=await response.json();
+  const future=(Array.isArray(data.releases)?data.releases:[]).filter(r=>Date.parse(r.release_at)>Date.now()).sort((a,b)=>Date.parse(a.release_at)-Date.parse(b.release_at));
+  for(const r of future){
+   const card=document.createElement('article'), details=document.createElement('div');
+   const cover=safe(r.cover_url);if(cover){const img=document.createElement('img');img.src=cover;img.alt=r.title+' cover';img.loading='lazy';card.append(img)}
+   const title=document.createElement('h3');title.textContent=r.title;
+   const artist=document.createElement('p');artist.textContent=r.artist;
+   const date=document.createElement('p');date.textContent=new Date(r.release_at).toLocaleDateString(undefined,{dateStyle:'long'});
+   details.append(title,artist,date);
+   const url=safe(r.presave_url);if(url){const a=document.createElement('a');a.href=url;a.textContent='Pre-save';details.append(a)}
+   card.append(details);list.append(card);
+  }
+ }catch(e){console.warn('Upcoming releases unavailable',e)}
+})();
 </script>
 </body>
 </html>
