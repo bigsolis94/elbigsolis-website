@@ -323,10 +323,16 @@ function socialShare(t,card){
  const box=el('div');box.className='social-share';
  const share=el('button','Share song'),clip=el('button','Create 15-second video'),save=el('button','Share / save video'),msg=el('p');
  msg.className='msg';msg.setAttribute('role','status');save.hidden=true;let file;
+ const preview=new Audio('/api/studio/audio?id='+encodeURIComponent(t.id));preview.preload='none';
+ const choose=el('button','Choose 15-second segment'),listen=el('button','Preview segment'),panel=el('div'),range=el('input'),label=el('p');panel.hidden=true;range.type='range';range.min='0';range.max='0';range.step='0.1';range.value='0';range.disabled=true;range.style.width='100%';range.setAttribute('aria-label','Clip start time');listen.disabled=true;clip.disabled=true;
+ const fmt=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');const show=()=>{label.textContent=fmt(+range.value)+' – '+fmt(+range.value+15);};show();
+ choose.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden&&preview.readyState===0){preview.preload='metadata';preview.load();}if(panel.hidden)preview.pause();};
+ preview.onloadedmetadata=()=>{if(Number.isFinite(preview.duration)&&preview.duration>=15){range.max=String(Math.floor((preview.duration-15)*10)/10);range.disabled=false;listen.disabled=false;clip.disabled=false;show();}else msg.textContent='A seekable audio track of at least 15 seconds is required.';};preview.onerror=()=>{msg.textContent='Could not load audio for clip selection.';};
+ range.oninput=()=>{preview.pause();show();save.hidden=true;file=null;};listen.onclick=async()=>{try{preview.currentTime=+range.value;await preview.play();}catch(e){msg.textContent=e.message;}};preview.ontimeupdate=()=>{if(preview.currentTime>=+range.value+15)preview.pause();};panel.append(label,range,listen);
  card.id='song-'+t.id;const url=new URL('/music/',location.origin);url.hash=card.id;
  share.onclick=async()=>{try{if(navigator.share)await navigator.share({title:t.title,text:'Listen on BIG SOLIS Music Vault',url:url.href});else{await navigator.clipboard.writeText(url.href);msg.textContent='Song link copied.';}}catch(e){if(e.name!=='AbortError')msg.textContent=url.href;}};
  clip.onclick=async()=>{
- let ctx,player,stream,rec,frame,timer;clip.disabled=true;save.hidden=true;file=null;
+ let ctx,player,stream,rec,frame,timer;preview.pause();const start=+range.value;range.disabled=true;listen.disabled=true;clip.disabled=true;save.hidden=true;file=null;
  try{
  if(!window.MediaRecorder||!window.AudioContext)throw Error('Video creation is not supported in this browser.');
  ctx=new AudioContext();await ctx.resume();
@@ -338,16 +344,16 @@ function socialShare(t,card){
  stream=canvas.captureStream(24);dest.stream.getAudioTracks().forEach(x=>stream.addTrack(x));
  const mime=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error('No supported video format.');
  rec=new MediaRecorder(stream,{mimeType:mime});const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
- const finished=new Promise(resolve=>{rec.onstop=resolve;});await player.play();rec.start();
+ const finished=new Promise(resolve=>{rec.onstop=resolve;});await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Audio loading timed out.')),15000);player.addEventListener('loadedmetadata',()=>{clearTimeout(timeout);resolve();},{once:true});player.addEventListener('error',()=>{clearTimeout(timeout);reject(Error('Audio unavailable.'));},{once:true});player.load();});if(!Number.isFinite(player.duration)||start+15>player.duration+0.01)throw Error('Selected segment is unavailable.');if(start>0)await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Audio seeking timed out.')),15000);player.addEventListener('seeked',()=>{clearTimeout(timeout);resolve();},{once:true});player.currentTime=start;});await player.play();rec.start();
  msg.textContent='Creating video. Keep this page open for 15 seconds.';
  await new Promise(resolve=>{timer=setTimeout(resolve,15000);player.addEventListener('ended',resolve,{once:true});});
  player.pause();rec.stop();await finished;
  const type=rec.mimeType||mime;file=new File(chunks,'music-vault-'+t.id+(type.includes('mp4')?'.mp4':'.webm'),{type});if(!file.size)throw Error('No video recorded.');
  save.hidden=false;msg.textContent=type.includes('mp4')?'Video ready. Share or save it.':'WebM video ready. Some social apps require MP4 conversion.';
- }catch(e){msg.textContent=e.message;}finally{clearTimeout(timer);cancelAnimationFrame(frame);if(player)player.pause();if(rec&&rec.state!=='inactive')rec.stop();if(stream)stream.getTracks().forEach(x=>x.stop());if(ctx)ctx.close().catch(()=>{});clip.disabled=false;}
+ }catch(e){msg.textContent=e.message;}finally{clearTimeout(timer);cancelAnimationFrame(frame);if(player)player.pause();if(rec&&rec.state!=='inactive')rec.stop();if(stream)stream.getTracks().forEach(x=>x.stop());if(ctx)ctx.close().catch(()=>{});clip.disabled=false;range.disabled=false;listen.disabled=false;}
  };
  save.onclick=async()=>{if(!file)return;try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}}catch(e){if(e.name==='AbortError')return;}const href=URL.createObjectURL(file),a=el('a');a.href=href;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(href),60000);};
- box.append(share,clip,save,msg);return box;
+ box.append(share,choose,panel,clip,save,msg);return box;
 }
 
 async function load() {
