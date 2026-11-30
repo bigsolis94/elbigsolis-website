@@ -293,8 +293,9 @@ section{padding:76px 0}.about,.latest,.contact{grid-template-columns:1fr}.about-
 <section id="editorial"><div class="wrap">
   <div class="eyebrow">BIG SOLIS STUDIO | Editorial</div>
   <h2 class="title">From the studio / Desde el estudio</h2> 
-  <article lang="es" class="release" style="max-width:760px;margin:24px auto;padding:24px;border:1px solid #665522;border-radius:14px;line-height:1.7">
-    <h3>Big Solis: dándole voz a sus garabatos</h3>
+  <article id="artist-profile" class="release" style="max-width:760px;margin:24px auto;padding:24px;border:1px solid #665522;border-radius:14px;line-height:1.7">
+    <div class="btns" role="group" aria-label="Idioma / Language"><button type="button" class="btn primary" id="profile-es-btn" aria-pressed="true">ES</button><button type="button" class="btn" id="profile-en-btn" aria-pressed="false">EN</button></div>
+<div id="profile-es" lang="es"><h3>Big Solis: dándole voz a sus garabatos</h3>
     <p><em>De escribir en silencio a transformar sus experiencias en canciones.</em></p>
     <p>Por BIG SOLIS STUDIO | Editorial</p>
     <p>Detrás del nombre artístico de Big Solis se encuentra Víctor Solís, un soñador que encontró en la escritura una manera de expresar aquello que le costaba decir en voz alta.</p>
@@ -305,7 +306,21 @@ section{padding:76px 0}.about,.latest,.contact{grid-template-columns:1fr}.about-
     <p>Su misión no es solamente contar su historia, sino transmitir esperanza a quienes atraviesan momentos difíciles.</p>
     <p>Porque detrás de cada una de sus rolitas tristes existe la posibilidad de volver a estar bien.</p>
     <div class="btns"><a class="btn primary" href="/music/">Descubre su música</a></div>
-  </article>
+  </div>
+<div id="profile-en" lang="en" hidden><h3>Big Solis: Giving Voice to His Scribbles</h3>
+<p><em>From writing in silence to turning life experiences into music.</em></p>
+<p>By BIG SOLIS STUDIO | Editorial</p>
+<p>Behind the artist known as Big Solis is Victor Solís, a dreamer who found in writing a way to express what he struggled to say out loud.</p>
+<p>As a child, long before he started putting songs together, Big Solis was already an expert at taking them apart. He would listen to lyrics, imagine different endings, and whenever a rhyme didn't convince him, he would rewrite it his own way. Without realizing it, he was taking his first steps as a songwriter.</p>
+<p>For years, his writings remained silent. It was one of his close friends who encouraged him to step behind the microphone and give voice to what he affectionately calls his scribbles.</p>
+<p>Although he had already explored the world of audio through various podcast projects, accepting his own voice was one of his greatest challenges. With the support of his close friend and current producer, Gen El Único En El Beat, he began to recognize the potential of his voice, build confidence, and develop his musical identity.</p>
+<p>Today, Big Solis transforms different chapters of his life into songs about love, heartbreak, and personal growth. His music begins as a personal emotional outlet, but finds a greater purpose when others connect with it.</p>
+<p>His mission is not simply to tell his story, but to offer hope to those going through difficult times.</p>
+<p>Because behind every sad song lies the possibility of feeling whole again.</p>
+<div class="btns"><a class="btn primary" href="/music/">Discover his music</a></div></div>
+<script>
+(function(){const es=document.getElementById('profile-es'),en=document.getElementById('profile-en'),a=document.getElementById('profile-es-btn'),b=document.getElementById('profile-en-btn');function select(english){es.hidden=english;en.hidden=!english;a.setAttribute('aria-pressed',String(!english));b.setAttribute('aria-pressed',String(english));a.classList.toggle('primary',!english);b.classList.toggle('primary',english)}a.addEventListener('click',()=>select(false));b.addEventListener('click',()=>select(true));})();
+</script></article>
   <article class="release" style="max-width:760px;margin:24px auto;padding:24px;border:1px solid #665522;border-radius:14px">
     <img src="/Big%20Solis%20Meets%20Hard%20Knoxz.png" alt="LOKA cover artwork" loading="lazy" style="width:100%;max-width:240px;border-radius:10px">
     <h3>Big Solis &amp; Hard Knoxz presentan LOKA</h3>
