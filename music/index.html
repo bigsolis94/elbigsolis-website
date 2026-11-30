@@ -62,6 +62,10 @@
       .album { grid-template-columns:1fr; }
       .cover { max-width:250px; }
     }
+    .vault-brand { margin:24px 0 0; padding:clamp(22px,5vw,44px); border:1px solid #665522; border-radius:14px; background:linear-gradient(135deg,#211b0c,#111 65%); text-align:center; }
+    .vault-brand img { display:block; width:min(240px,75%); height:auto; margin:0 auto 16px; }
+    .vault-brand p { margin:0; font:italic clamp(20px,4vw,28px) Georgia,serif; color:#f5f3ef; }
+    .vault-brand a { display:inline-block; margin-top:18px; padding:12px 20px; border-radius:8px; background:#f4cc39; color:#080808; font-weight:700; text-decoration:none; }
   </style>
 </head>
 <body>
@@ -70,6 +74,12 @@
     <b style="color:#f4cc39">BIG SOLIS STUDIO</b>
     <a href="/">Home</a>
   </header>
+
+  <div class="vault-brand">
+    <img src="/assets/big-solis-transparent.png" alt="BIG SOLIS" decoding="async">
+    <p lang="es">Rolitas tristes desde el corazón.</p>
+    <a href="#tracks">Listen here first / Escucha aquí primero</a>
+  </div>
 
   <h1>Music Vault</h1>
   <p class="muted intro">
