@@ -380,12 +380,15 @@ async function load() {
       const a = el('article');
       a.className = 'song-card';
 
+      const isUnMinutoMas = Number(t.id) === 4;
       const h = el('h2', t.title);
 
       const desc = el(
         'p',
-        t.description || 'BIG SOLIS exclusive'
+        t.description || (isUnMinutoMas ? '¿A quién le dirías «quédate tantito» si pudieras alargar un momento? Big Solis y Gen El Uniko le ponen música a ese deseo en «Un Minuto Más». Dale play y dedícasela a esa persona con la que hasta la noche más larga se te hace corta.' : 'BIG SOLIS exclusive')
       );
+
+      if (isUnMinutoMas && !t.description) desc.lang = 'es';
 
       const audio = makeAudio(t);
 
@@ -483,13 +486,12 @@ async function load() {
 
       label.append(inp);
 
-      if (t.title === 'Loka (Big Solis ft Hardknoxz)') {
+      if (isUnMinutoMas || t.title === 'Loka (Big Solis ft Hardknoxz)') {
         const cover = el('img');
         cover.className = 'single-cover';
-        cover.src = '/Big%20Solis%20Meets%20Hard%20Knoxz.png';
-        cover.alt = 'LOKA — Big Solis ft. Hard Knoxz cover artwork';
-        cover.width = 1248;
-        cover.height = 1248;
+        cover.src = isUnMinutoMas ? '/assets/un-minuto-mas.png' : '/Big%20Solis%20Meets%20Hard%20Knoxz.png';
+        cover.alt = isUnMinutoMas ? 'Portada de Un Minuto Más, Big Solis ft. Gen El Uniko' : 'LOKA — Big Solis ft. Hard Knoxz cover artwork';
+        cover.width = cover.height = isUnMinutoMas ? 1254 : 1248;
         cover.loading = 'lazy';
         cover.addEventListener('error', () => cover.remove());
         a.append(cover);
