@@ -70,7 +70,16 @@
     .vault-upcoming .tag { margin-top:0; }
     .vault-upcoming article { display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
     .vault-upcoming article img { width:112px; aspect-ratio:1; object-fit:cover; border-radius:8px; }
-  </style>
+   
+    body { padding-bottom:calc(120px + env(safe-area-inset-bottom)); }
+    #mini-player { position:fixed; bottom:0; left:0; right:0; z-index:20; background:#171717; border-top:1px solid #806b28; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; }
+    #mini-player strong { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #mini-player button { min-height:44px; padding:10px; }
+    #vault-search { width:100%; margin:12px 0; }
+    .social-share > div { flex-basis:100%; }
+    .social-share input[type=range] { accent-color:#f4cc39; }
+    @media(max-width:480px){ .social-share button { flex:1 1 140px; } main { padding:18px 14px; } }
+</style>
 </head>
 <body>
 <main>
@@ -99,7 +108,7 @@
   </div>
 
   <h2 class="section-title">Individual Songs</h2>
-  <section id="tracks">Loading tracks…</section>
+  <label for="vault-search">Search songs / Buscar canciones</label><input id="vault-search" type="search" placeholder="Search / Buscar" autocomplete="off"><p id="search-empty" hidden>No matching songs / Sin resultados</p><section id="tracks" aria-live="polite">Loading tracks…</section>
   <section class="vault-upcoming" aria-labelledby="upcoming-title">
     <p class="tag">Coming soon / Próximamente</p>
     <h2 id="upcoming-title">Lo que viene</h2>
@@ -107,7 +116,7 @@
     <p class="muted">Be first to hear what's next. / Entérate antes que nadie.</p>
     <a href="/#join">Join La Familia / Únete a La Familia</a>
   </section>
-</main>
+</main><aside id="mini-player" hidden aria-label="Now playing"><strong id="mini-title"></strong><button id="mini-toggle" type="button">Pause</button><button id="mini-next" type="button">Next</button></aside>
 
 <script>
 const section = document.getElementById('tracks');
@@ -172,11 +181,22 @@ async function verifyPayment() {
   }
 }
 
+const queue=[];let activeAudio=null;
+const mini=document.getElementById('mini-player'),miniTitle=document.getElementById('mini-title'),miniToggle=document.getElementById('mini-toggle'),miniNext=document.getElementById('mini-next');
+miniToggle.onclick=()=>{if(activeAudio){if(activeAudio.paused)activeAudio.play().catch(()=>{});else activeAudio.pause();}};
+function nextTrack(){const i=queue.indexOf(activeAudio);if(i>=0&&i+1<queue.length)queue[i+1].play().catch(()=>{});}
+miniNext.onclick=nextTrack;
+document.getElementById('vault-search').oninput=()=>{const q=document.getElementById('vault-search').value.trim().toLowerCase();const cards=[...section.querySelectorAll('.song-card')];cards.forEach(a=>a.hidden=!a.querySelector('h2').textContent.toLowerCase().includes(q));document.getElementById('search-empty').hidden=!cards.length||cards.some(a=>!a.hidden);};
+async function catalogFetch(url){let last;for(let i=0;i<2;i++){try{const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Catalog temporarily unavailable');return response;}catch(e){last=e;if(i===0)await new Promise(r=>setTimeout(r,600));}}throw last;}
 function makeAudio(t) {
   const audio = el('audio');
 
   audio.controls = true;
   audio.preload = 'none';
+  queue.push(audio);
+  audio.addEventListener('play',()=>{if(activeAudio&&activeAudio!==audio)activeAudio.pause();activeAudio=audio;mini.hidden=false;miniTitle.textContent=t.title;miniToggle.textContent='Pause';miniNext.disabled=queue.indexOf(audio)>=queue.length-1;});
+  audio.addEventListener('pause',()=>{if(activeAudio===audio)miniToggle.textContent='Play';});
+  audio.addEventListener('ended',()=>{if(activeAudio===audio)nextTrack();});
 
   audio.src =
     '/api/studio/audio?id=' +
@@ -205,10 +225,7 @@ function makeAudio(t) {
 
 async function loadAlbums() {
   try {
-    const r = await fetch(
-      '/api/albums',
-      { cache: 'no-store' }
-    );
+    const r = await catalogFetch('/api/albums');
 
     if (!r.ok) {
       throw Error('Albums are temporarily unavailable.');
@@ -240,7 +257,7 @@ async function loadAlbums() {
         cover.className = 'cover';
         cover.src = album.cover_url;
         cover.alt = album.title + ' cover artwork';
-        cover.loading = 'lazy';
+        cover.loading = 'lazy'; cover.decoding = 'async';
 
         coverArea.append(cover);
       } else {
@@ -314,7 +331,7 @@ async function loadAlbums() {
 
   } catch (e) {
     albumGroup.hidden = false;
-    albumsSection.textContent = e.message;
+    albumsSection.replaceChildren(el('p','Albums are temporarily unavailable.'));const retry=el('button','Retry albums');retry.onclick=()=>{retry.disabled=true;loadAlbums();};albumsSection.append(retry);
   }
 }
 
@@ -358,7 +375,7 @@ function socialShare(t,card){
 
 async function load() {
   try {
-    const r = await fetch('/api/studio/catalog');
+    const r = await catalogFetch('/api/studio/catalog');
 
     if (!r.ok) {
       throw Error('Catalog unavailable');
@@ -523,7 +540,7 @@ async function load() {
     }
 
   } catch (e) {
-    section.textContent = e.message;
+    section.replaceChildren(el('p','Music is temporarily unavailable.'));const retry=el('button','Retry music');retry.onclick=()=>{retry.disabled=true;load();};section.append(retry);
   }
 }
 
