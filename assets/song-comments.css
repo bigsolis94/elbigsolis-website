@@ -1,0 +1,12 @@
+.song-comments { border-top:1px solid #393730; margin-top:1rem; padding-top:.65rem; color:#f5f3ef; text-align:left; min-width:0 }
+.song-comments summary { color:#f4cc39; cursor:pointer; font:600 .94rem/1.5 system-ui,sans-serif; padding:.55rem 0 }
+.song-comments form { display:grid; gap:.65rem; margin:.5rem 0; font:normal .9rem/1.5 system-ui,sans-serif }
+.song-comments label { display:grid; gap:.25rem }
+.song-comments :is(input,textarea) { width:100%; min-width:0; color:inherit; background:#0c0c0c; border:1px solid #666; border-radius:6px; padding:.65rem; font:normal 1rem/1.4 system-ui,sans-serif }
+.song-comments textarea { resize:vertical }
+.song-comments button { width:fit-content; color:#17140b; background:#f4cc39; border:0; border-radius:6px; padding:.65rem .9rem; font-weight:bold; cursor:pointer }
+.song-comments ul { list-style:none; padding:0; margin:.5rem 0 }
+.song-comments li { border-top:1px solid #383634; padding:.6rem 0; overflow-wrap:anywhere; font:normal .95rem/1.5 system-ui,sans-serif }
+.song-comments li div { white-space:pre-wrap }
+.song-comments [role=status] { color:#d6cdb8; font-size:.875rem }
+.song-comments [hidden] { display:none }

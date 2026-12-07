@@ -80,6 +80,8 @@
     .social-share input[type=range] { accent-color:#f4cc39; }
     @media(max-width:480px){ .social-share button { flex:1 1 140px; } main { padding:18px 14px; } }
 </style>
+<link rel="stylesheet" href="/assets/song-comments.css">
+<script src="/assets/song-comments.js"></script>
 </head>
 <body>
 <main>
@@ -301,7 +303,7 @@ async function loadAlbums() {
 
         row.append(
           el('p', (i + 1) + '. ' + track.title),
-          makeAudio(track)
+          makeAudio(track), songComments('track-' + track.id, track.title)
         );
 
         details.append(row);
@@ -533,7 +535,7 @@ async function load() {
       const purchase = el('div');
       purchase.className = 'purchase';
       purchase.append(label, btn);
-      a.append(audio, socialShare(t,a), p, purchase, feedback);
+      a.append(audio, socialShare(t,a), p, purchase, feedback, songComments('track-' + t.id, t.title));
 
       section.append(a);
       if(location.hash === "#"+a.id) a.scrollIntoView({block:"start"});
